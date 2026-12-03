@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sombre et intime, comme un tome deluxe de shonen pour adultes.
+   IDEA: le site se comporte comme un manga imprimé : cases encrées, trame, bulles, sceau rouge.
+   PICTURE: la photo de l'auteur dans une case encrée avec ombre rouge ; trois cases-boutons ; une bulle d'attente.
+   COLOUR and TYPE: encre #0d0d0f, papier #efeee9, rouge sceau #e5342a ; Dela Gothic One, Zen Kaku Gothic New, Literata pour lire.
+   LAYOUT: accueil plein écran puis choix ; listes de chapitres + synopsis ; roman sommaire à gauche ; bande contact rouge en bas. */
+:root{color-scheme:dark;--ink:#0d0d0f;--ink2:#161619;--ink3:#202025;--line:#303036;--paper:#efeee9;--soft:#c9c8c3;--mute:#93939b;--red:#e5342a;--top:60px;
+  --disp:"Dela Gothic One","Arial Black",Impact,sans-serif;--ui:"Zen Kaku Gothic New",system-ui,-apple-system,"Segoe UI",sans-serif;--read:Literata,Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.6 var(--ui);overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+.trame{background-image:radial-gradient(circle,rgba(239,238,233,.11) 1.1px,transparent 1.7px);background-size:8px 8px}
+
+/* en-tête */
+.top{position:sticky;top:0;z-index:30;height:var(--top);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(5vw,16px);background:rgba(13,13,15,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:24px/1 var(--disp);text-decoration:none;letter-spacing:.02em}
+.hk{flex:none;width:22px;height:22px;background:var(--red);border-radius:3px;transform:rotate(-6deg)}
+.top nav{display:flex;gap:2px}
+.menu-btn{display:none;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--paper);border-radius:999px;background:none;font-weight:700;cursor:pointer}
+.top nav a,.top nav button{padding:10px 13px;text-decoration:none;font-weight:700;color:var(--soft);border-radius:6px;background:none;border:0;cursor:pointer}
+.top nav a:hover,.top nav button:hover{color:var(--paper);background:var(--ink3)}
+.top nav a[aria-current]{color:var(--paper);box-shadow:inset 0 -3px 0 var(--red)}
+body[data-view=lecteur] .top,body[data-view=lecteur] .contact,body[data-view=lecteur] footer{display:none}
+
+/* accueil */
+.hero{position:relative;min-height:calc(100svh - var(--top));display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,88px);align-items:center;max-width:1240px;margin:0 auto;padding:clamp(32px,6vw,72px) max(5vw,16px) 110px}
+.photo{position:relative;aspect-ratio:4/5;border:5px solid var(--paper);box-shadow:14px 14px 0 var(--red);background-color:var(--ink3);overflow:hidden;transform:rotate(-1.5deg)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .vide{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;padding:24px;text-align:center;color:var(--mute);font-size:14px}
+.photo svg{width:46%;height:auto;opacity:.5}
+.qui{font-weight:700;color:var(--red);margin:0 0 10px}
+.hero h1{font:clamp(44px,8vw,92px)/1 var(--disp);margin:0 0 24px;text-wrap:balance}
+.desc p{font-size:17px;color:var(--soft);max-width:58ch;margin:0 0 14px}
+.descendre{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;color:var(--soft);font-weight:700;min-height:44px;padding:6px 14px}
+.descendre svg{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.choix{max-width:1240px;margin:0 auto;padding:clamp(48px,7vw,96px) max(5vw,16px) clamp(64px,8vw,120px)}
+.choix h2{font:clamp(32px,4.5vw,48px)/1.05 var(--disp);margin:0 0 32px}
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.6vw,32px)}
+.case{position:relative;display:grid;grid-template-rows:1fr auto;min-height:340px;text-decoration:none;border:4px solid var(--paper);background:var(--ink2)}
+.case:hover{transform:translate(-5px,-5px);box-shadow:10px 10px 0 var(--red)}
+.case .ill{display:grid;place-items:center;border-bottom:4px solid var(--paper);padding:24px;min-height:200px}
+.case .ill svg{width:min(240px,82%);height:auto}
+.case .lab{padding:20px 22px 22px;display:flex;justify-content:space-between;align-items:end;gap:14px}
+.case h3{font:clamp(28px,3vw,38px)/1 var(--disp);margin:0 0 6px}
+.case p{margin:0;color:var(--soft)}
+.case .go{flex:none;width:50px;height:50px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.badge{position:absolute;top:14px;right:14px;padding:5px 12px;border-radius:999px;background:var(--paper);color:var(--ink);font-weight:700;font-size:14px;transform:rotate(4deg)}
+.reveal{opacity:0;translate:0 48px;transition:opacity .6s,translate .6s}
+.case.reveal{transition:transform .25s,box-shadow .25s,opacity .6s,translate .6s}
+.reveal.in{opacity:1;translate:0 0}
+.cases .case:nth-child(2n){transition-delay:0s,0s,.12s,.12s}
+
+/* pages intérieures */
+.page{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 80px}
+.page h1,.rmain h1{font:clamp(36px,5vw,52px)/1.05 var(--disp);margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--soft);font-size:17px;margin:0 0 36px;max-width:60ch}
+.wait,.empty{color:var(--mute)}
+.muted{color:var(--mute)}
+.kicker{color:var(--red);font-weight:700;margin:0 0 8px}
+
+/* listes de chapitres (storyboard, manga) */
+.sb{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
+.chaps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.chap{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:18px 20px;border:3px solid var(--line);background:var(--ink2);text-decoration:none;transition:border-color .2s,transform .2s}
+.chap:hover,.chap:focus-visible{border-color:var(--paper);transform:translateX(6px)}
+.chap .cn{font:30px/1 var(--disp);color:var(--red);width:1.6em;text-align:center}
+.chap .ct{display:grid}
+.chap .ct small{color:var(--mute);font-size:14px}
+.chap .ct b{font-size:19px}
+.chap .cgo{font-weight:700;padding:8px 14px;border:2px solid var(--paper);border-radius:999px;font-size:14px}
+.resume{display:inline-block;margin:8px 0 0 4px;color:var(--soft);font-size:14px}
+.syn-m{display:none}
+.syn{position:sticky;top:calc(var(--top) + 24px);min-height:420px;border:4px solid var(--paper);background:var(--ink2);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.syn .cov{display:grid;place-items:center;padding:14px;border-right:4px solid var(--paper);background-color:var(--ink3)}
+.syn .cov img{max-width:100%;max-height:380px;object-fit:contain;display:block;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.syn .tx{padding:28px}
+.syn h2{font:32px/1.05 var(--disp);margin:0 0 16px;text-wrap:balance}
+.syn .tx p{color:var(--soft);margin:0 0 12px}
+.syn.attente{grid-template-columns:1fr;place-items:center;text-align:center;color:var(--mute);padding:32px}
+.syn.anim .tx,.syn.anim .cov{animation:apparait .35s ease-out}
+@keyframes apparait{from{opacity:0;transform:translateX(18px)}}
+
+/* manga en attente */
+.attente-mg{display:grid;place-items:center;gap:36px;padding:clamp(48px,8vw,110px) 20px;border:4px solid var(--paper);background-color:var(--ink2)}
+.bulle{position:relative;max-width:620px;padding:clamp(28px,4vw,44px) clamp(28px,5vw,56px);background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:50% / 42%;box-shadow:0 0 0 4px var(--paper);text-align:center}
+.bulle::after{content:"";position:absolute;left:22%;bottom:-34px;width:46px;height:46px;background:var(--paper);clip-path:polygon(0 0,100% 0,8% 100%)}
+.bulle p{margin:0;font-size:clamp(17px,2vw,20px);font-weight:700}
+.bulle .fort{font:clamp(28px,4vw,42px)/1.1 var(--disp);margin-top:10px;text-wrap:balance}
+.cta{display:inline-flex;align-items:center;gap:10px}
+
+/* concept art : mur d'images en colonnes + grand affichage */
+.mur{columns:4 240px;column-gap:18px}
+.oeuvre{position:relative;display:block;width:100%;margin:0 0 18px;padding:0;break-inside:avoid;border:3px solid var(--paper);background:var(--ink3);cursor:zoom-in;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.oeuvre:hover,.oeuvre:focus-visible{transform:translateY(-4px);box-shadow:8px 8px 0 var(--red)}
+.oeuvre img{width:100%;height:auto;display:block}
+.oeuvre .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:14px;font-weight:700;text-align:left;opacity:0;transition:opacity .2s}
+.oeuvre:hover .cap,.oeuvre:focus-visible .cap{opacity:1}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(6,6,8,.95);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.lb-bar{display:flex;justify-content:space-between;align-items:center;padding:10px max(2vw,12px);color:var(--soft)}
+.lb-bar span{font-variant-numeric:tabular-nums}
+.lb-x{width:48px;height:48px;border-radius:50%;border:2px solid var(--paper);background:none;cursor:pointer;display:grid;place-items:center}
+.lb-x:hover{background:var(--red);border-color:var(--red)}
+.lb-scene{position:relative;overflow:hidden;touch-action:pan-y}
+.lb-scene img{position:absolute;inset:8px 100px;margin:auto;max-width:calc(100% - 200px);max-height:calc(100% - 16px);width:auto;height:auto;border:4px solid var(--paper);box-shadow:0 10px 60px rgba(0,0,0,.7)}
+.lb-scene .zone{width:100px;padding:0 18px}
+.lb-cap{margin:0;padding:12px 16px 22px;text-align:center;color:var(--soft);min-height:24px}
+body.lb-on{overflow:hidden}
+@media(max-width:600px){.mur{columns:2;column-gap:10px}.oeuvre{margin-bottom:10px;border-width:2px}}
+
+/* lecteur */
+.lecteur{position:fixed;inset:0;z-index:40;background:#08080a;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.rbar{display:flex;align-items:center;gap:14px;padding:8px max(2vw,10px);border-bottom:1px solid #1d1d22}
+.rbar a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:6px;text-decoration:none;font-weight:700}
+.rbar a:hover{background:#1a1a1f}
+.rbar .rt{flex:1;text-align:center;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbar .rc{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap;min-width:64px;text-align:right}
+.scene{position:relative;overflow:hidden;touch-action:pan-y}
+.scene img{position:absolute;inset:14px;margin:auto;max-width:calc(100% - 28px);max-height:calc(100% - 28px);width:auto;height:auto;box-shadow:0 10px 50px rgba(0,0,0,.6);user-select:none;-webkit-user-drag:none}
+.zone{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:center;background:none;border:0;cursor:pointer;padding:0 clamp(8px,2vw,28px)}
+.zone.g{left:0;justify-content:flex-start;cursor:w-resize}
+.zone.d{right:0;justify-content:flex-end;cursor:e-resize}
+.fl{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.28);opacity:.5;transition:opacity .2s,background .2s,transform .2s;backdrop-filter:blur(2px)}
+.zone:hover .fl{opacity:1;background:rgba(229,52,42,.45);border-color:transparent}
+.zone:active .fl{transform:scale(.92)}
+.zone[disabled]{cursor:default}.zone[disabled] .fl{opacity:0}
+.intro .zone.d .fl{animation:pousse 1s ease-in-out 3}
+.intro .zone.g:not([disabled]) .fl{animation:pousse 1s ease-in-out 3 reverse}
+@keyframes pousse{50%{transform:translateX(10px);opacity:1}}
+.astuce{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(13,13,15,.85);border:1px solid #2c2c33;color:var(--soft);font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s}
+.intro .astuce{opacity:1}
+.rmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);margin:0}
+.fin{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,8,10,.86);z-index:2}
+.fin>div{border:4px solid var(--paper);background:var(--ink2);padding:32px;max-width:420px;width:calc(100% - 32px);text-align:center;box-shadow:12px 12px 0 var(--red)}
+.fin h2{font:34px/1.05 var(--disp);margin:0 0 22px}
+.btns{display:grid;gap:10px}
+.btn{display:block;min-height:48px;padding:12px 18px;border:2px solid var(--paper);border-radius:999px;text-decoration:none;font-weight:700;background:none;cursor:pointer;text-align:center}
+.btn.plein{background:var(--red);border-color:var(--red)}
+.btn:hover{background:var(--ink3)}.btn.plein:hover{background:#c92a21}
+
+/* roman */
+.rwrap{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1240px;margin:0 auto;min-height:calc(100svh - var(--top))}
+.rnav{position:sticky;top:var(--top);align-self:start;max-height:calc(100svh - var(--top));overflow:auto;padding:28px 18px 40px max(16px,2vw);border-right:1px solid var(--line)}
+.rn-h{font-weight:700;color:var(--mute);font-size:14px;margin:0 0 10px}
+.rnav a{display:flex;gap:10px;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--soft);font-size:15px;line-height:1.35}
+.rnav a:hover{background:var(--ink3);color:var(--paper)}
+.rnav a.cur{color:var(--paper);background:var(--ink3);font-weight:700}
+.rnav a.cur span{color:var(--red)}
+.rnav a span{flex:none;width:1.6em;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.rnav details{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.rnav summary{cursor:pointer;padding:8px 10px;border-radius:6px;font-weight:700;min-height:40px}
+.rnav summary:hover{background:var(--ink3)}
+.rnav summary b{color:var(--red);font-weight:700;margin-right:4px}
+.rnav ol{list-style:none;margin:4px 0 0;padding:0}
+.rmain{padding:clamp(24px,4vw,56px) clamp(16px,5vw,72px) 96px}
+.sombtn{display:none}
+.tomes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.tome{position:relative;display:block;min-height:250px;padding:24px;border:4px solid var(--paper);background:var(--ink2);text-decoration:none;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.tome:hover{transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--red)}
+.tome .big{position:absolute;right:-6px;bottom:-34px;font:150px/1 var(--disp);color:var(--ink3)}
+.tome .tn{position:relative;color:var(--red);font-weight:700}
+.tome h2{position:relative;font:32px/1.05 var(--disp);margin:8px 0 12px}
+.tome p{position:relative;color:var(--soft);margin:0 0 12px}
+.tome .nb{position:absolute;left:24px;bottom:20px;color:var(--mute);font-size:14px}
+.tome .couv{display:block;width:calc(100% + 48px);margin:-24px -24px 18px;aspect-ratio:148/210;object-fit:cover;object-position:top;border-bottom:4px solid var(--paper)}
+.tome.acouv{padding-bottom:52px}
+.reprendre{display:inline-flex;margin:0 0 28px;padding:12px 18px;border:2px solid var(--red);border-radius:999px;text-decoration:none;font-weight:700}
+.reprendre:hover{background:var(--red)}
+.toc{list-style:none;padding:0;margin:28px 0 0;max-width:720px;border-top:1px solid var(--line)}
+.toc a{display:grid;grid-template-columns:3em 1fr auto;align-items:baseline;gap:12px;padding:16px 8px;border-bottom:1px solid var(--line);text-decoration:none;font-size:18px}
+.toc a:hover{background:var(--ink2)}
+.toc .n{font:22px/1 var(--disp);color:var(--red)}
+.toc .lire{color:var(--mute);font-size:14px}
+.res p{color:var(--soft);max-width:62ch;margin:0 0 12px}
+.txt{font:18.5px/1.8 var(--read);max-width:66ch;color:#e4e3de;margin-top:32px}
+.txt p{margin:0 0 .5em;text-indent:1.6em}
+.txt p:first-child{text-indent:0}
+.txt hr{border:0;margin:1.8em 0;text-align:center;color:var(--mute)}
+.txt hr::before{content:"* * *";letter-spacing:.5em}
+.txt hr+p{text-indent:0}
+.suite{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:66ch;margin-top:56px}
+.suite a{display:grid;gap:2px;padding:16px 18px;border:2px solid var(--line);text-decoration:none}
+.suite a:hover{border-color:var(--paper)}
+.suite small{color:var(--mute)}
+.suite .nx{text-align:right;grid-column:2}
+.voile{display:none}
+
+/* contact */
+.contact{background-color:var(--red);background-image:radial-gradient(circle,rgba(13,13,15,.16) 1.2px,transparent 1.8px);background-size:8px 8px;color:var(--ink);scroll-margin-top:var(--top)}
+.ct-in{max-width:1240px;margin:0 auto;padding:clamp(48px,6vw,88px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:center}
+.contact h2{font:clamp(38px,5.5vw,60px)/1 var(--disp);margin:0 0 14px}
+.contact .ct-txt p{font-size:17px;font-weight:700;margin:0;max-width:40ch}
+.liens{display:grid;gap:16px}
+.lien{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:16px 22px 16px 16px;background:var(--ink);color:var(--paper);border:4px solid var(--ink);text-decoration:none;transition:transform .2s,box-shadow .2s}
+.lien:hover{transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--paper)}
+.lien .ic{width:58px;height:58px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff}
+.lien .ic svg{width:28px;height:28px}
+.lien b{display:block;font:22px/1.1 var(--disp)}
+.lien small{display:block;color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.lien .la{color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);color:var(--mute);font-size:14px;text-align:center}
+
+@media(max-width:900px){
+  .rwrap{grid-template-columns:minmax(0,1fr)}
+  .rnav{position:fixed;z-index:35;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--ink2);transform:translateX(-102%);transition:transform .3s;border-right:2px solid var(--paper)}
+  body.nav-open .rnav{transform:none}
+  body.nav-open .voile{display:block;position:fixed;inset:0;z-index:34;background:rgba(0,0,0,.6)}
+  .sombtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;margin:0 0 24px;border:2px solid var(--paper);border-radius:999px;background:none;font-weight:700;cursor:pointer}
+  .ct-in{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:860px){
+  .menu-btn{display:inline-flex}
+  .top nav{display:none;position:absolute;top:var(--top);left:0;right:0;flex-direction:column;gap:2px;padding:10px 12px 14px;background:var(--ink2);border-bottom:3px solid var(--paper)}
+  .top.open nav{display:flex}
+  .top nav a,.top nav button{padding:14px 12px;text-align:left;font-size:17px}
+}
+@media(max-width:760px){
+  .lb-scene img{inset:8px;max-width:calc(100% - 16px)}
+  .lb-scene .zone{width:35%;padding:0 8px}
+  .hero{grid-template-columns:minmax(0,1fr);padding-bottom:120px}
+  .photo{max-width:320px;width:80%;margin:0 auto}
+  .cases{grid-template-columns:minmax(0,1fr)}
+  .case{min-height:300px}
+  .sb{grid-template-columns:minmax(0,1fr)}
+  .syn{display:none}
+  .syn-m{display:block;color:var(--soft);margin:10px 4px 0;font-size:15px}
+  .chap{gap:12px;padding:14px}
+  .chap .cn{font-size:24px}
+  .suite{grid-template-columns:minmax(0,1fr)}.suite .nx{grid-column:1}
+  .fl{width:48px;height:48px}
+  .astuce{white-space:normal;width:max-content;max-width:88%;text-align:center}
+}
+@media(max-width:560px){
+  .lien{gap:12px;padding:12px 14px 12px 12px}
+  .lien .ic{width:48px;height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;translate:none}
+}
+</style>
+</head>
+<body data-view="accueil">
+<header class="top">
+  <a class="logo" href="#accueil" aria-label="Eden, accueil"><span class="hk" aria-hidden="true"></span><span class="mot">EDEN</span></a>
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button>
+  <nav aria-label="Menu" id="menu"><a href="#manga" data-v="manga">Manga</a><a href="#storyboard" data-v="story">Storyboard</a><a href="#conceptart" data-v="art">Concept art</a><a href="#roman" data-v="roman">Roman</a><button type="button" id="nav-contact">Contact</button></nav>
+</header>
+
+<main>
+<section class="view" id="v-accueil">
+  <div class="hero">
+    <div class="photo trame" id="h-photo">
+      <div class="vide"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="20" fill="#efeee9"/><path d="M12 100c0-24 17-38 38-38s38 14 38 38z" fill="#efeee9"/></svg>Ajoute ta photo dans accueil/photo.jpg</div>
+    </div>
+    <div>
+      <p class="qui">Auteur et dessinateur d'Eden</p>
+      <h1 id="h-name">Arnaud</h1>
+      <div class="desc" id="h-desc"><p>Je prépare Eden, mon premier manga.</p></div>
+    </div>
+    <button class="descendre" id="descendre" type="button">Lire Eden<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+  </div>
+  <div class="choix" id="choix">
+    <h2 class="reveal">Que veux-tu découvrir ?</h2>
+    <div class="cases">
+      <a class="case reveal" href="#manga">
+        <span class="badge" id="mg-badge" hidden>Bientôt</span>
+        <div class="ill trame"><svg viewBox="0 0 200 150" aria-hidden="true"><g stroke="#efeee9" stroke-width="5" stroke-linejoin="round"><rect x="40" y="14" width="34" height="124" fill="#0d0d0f"/><rect x="80" y="14" width="34" height="124" fill="#e5342a"/><rect x="126" y="18" width="34" height="124" fill="#0d0d0f" transform="rotate(10 143 80)"/></g><g fill="#efeee9"><rect x="49" y="30" width="16" height="16"/><rect x="89" y="30" width="16" height="16" fill="#0d0d0f"/><path d="M48 118h18M88 118h18" stroke="#efeee9" stroke-width="4"/></g></svg></div>
+        <div class="lab"><div><h3>Manga</h3><p id="mg-sub">Le manga final, tome par tome.</p></div><span class="go" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a class="case reveal" href="#storyboard">
+        <div class="ill trame"><svg viewBox="0 0 200 150" aria-hidden="true"><g fill="#0d0d0f" stroke="#efeee9" stroke-width="5"><rect x="6" y="6" width="188" height="56"/><rect x="6" y="70" width="86" height="74"/><rect x="100" y="70" width="94" height="74"/></g><g stroke="#e5342a" stroke-width="3"><path d="M110 136l74-58M122 140l64-50M140 142l46-36"/></g><circle cx="58" cy="34" r="14" fill="#efeee9"/></svg></div>
+        <div class="lab"><div><h3>Storyboard</h3><p>Le manga en cours, page par page.</p></div><span class="go" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a class="case reveal" href="#conceptart">
+        <div class="ill trame"><svg viewBox="0 0 200 150" aria-hidden="true"><rect x="22" y="30" width="96" height="76" fill="#0d0d0f" stroke="#efeee9" stroke-width="5" transform="rotate(-8 70 68)"/><rect x="64" y="18" width="118" height="96" fill="#0d0d0f" stroke="#efeee9" stroke-width="5"/><circle cx="150" cy="44" r="11" fill="#e5342a"/><path d="M70 108l34-40 22 24 14-14 38 30" fill="none" stroke="#efeee9" stroke-width="5" stroke-linejoin="round"/><path d="M40 136c30-10 70-12 120-4" fill="none" stroke="#e5342a" stroke-width="6" stroke-linecap="round"/></svg></div>
+        <div class="lab"><div><h3>Concept art</h3><p>Personnages, décors et recherches.</p></div><span class="go" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a class="case reveal" href="#roman">
+        <div class="ill trame"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M100 22c-22-12-56-14-88-8v122c32-6 66-4 88 8z" fill="#0d0d0f" stroke="#efeee9" stroke-width="5" stroke-linejoin="round"/><path d="M100 22c22-12 56-14 88-8v122c-32-6-66-4-88 8z" fill="#0d0d0f" stroke="#efeee9" stroke-width="5" stroke-linejoin="round"/><g stroke="#efeee9" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M28 40h56M28 54h56M28 68h48M28 82h56M28 96h40M116 40h56M116 54h56M116 68h56M116 82h44"/></g><path d="M150 14v40l10-8 10 8V14" fill="#e5342a"/></svg></div>
+        <div class="lab"><div><h3>Roman</h3><p>Toute l'histoire, tome par tome.</p></div><span class="go" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-story" hidden>
+  <div class="page">
+    <h1>Storyboard</h1>
+    <p class="lead">Le manga en cours, chapitre par chapitre. Passe la souris sur un chapitre pour lire son synopsis.</p>
+    <div id="sb-box"><p class="wait">Chargement des chapitres…</p></div>
+  </div>
+</section>
+
+<section class="view" id="v-manga" hidden>
+  <div class="page">
+    <p class="kicker" id="mg-k" hidden></p>
+    <h1 id="mg-h">Manga</h1>
+    <p class="lead" id="mg-lead" hidden></p>
+    <div id="mg-box"><p class="wait">Chargement…</p></div>
+  </div>
+</section>
+
+<section class="view" id="v-art" hidden>
+  <div class="page">
+    <h1>Concept art</h1>
+    <p class="lead">Personnages, décors et recherches pour Eden. Clique sur une image pour la voir en grand.</p>
+    <div id="mur"><p class="wait">Chargement de la galerie…</p></div>
+  </div>
+</section>
+
+<section class="view lecteur" id="v-lecteur" hidden>
+  <div class="rbar">
+    <a href="#storyboard" id="rd-back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Chapitres</a>
+    <span class="rt" id="rd-title"></span>
+    <span class="rc" id="rd-count"></span>
+  </div>
+  <div class="scene" id="scene">
+    <img id="rd-img" alt="">
+    <p class="rmsg" id="rd-msg"></p>
+    <button class="zone g" id="z-g" type="button" aria-label="Page précédente"><span class="fl"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span></button>
+    <button class="zone d" id="z-d" type="button" aria-label="Page suivante"><span class="fl"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>
+    <p class="astuce">Clique à droite pour la page suivante, à gauche pour revenir</p>
+    <div class="fin" id="rd-fin" hidden><div><p class="kicker" id="fin-k"></p><h2>Fin du chapitre</h2><div class="btns" id="fin-b"></div></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-roman" hidden>
+  <div class="rwrap">
+    <nav class="rnav" id="rnav" aria-label="Sommaire du roman"></nav>
+    <div class="voile" id="voile"></div>
+    <div class="rmain">
+      <button class="sombtn" id="sombtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Sommaire</button>
+      <div id="ro-main"><p class="wait">Chargement du roman…</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<section class="contact" id="contact" aria-labelledby="ct-h">
+  <div class="ct-in">
+    <div class="ct-txt"><h2 id="ct-h">Contact</h2><p>Pour suivre l'avancée d'Eden, poser une question ou parler du manga, c'est par ici.</p></div>
+    <div class="liens" id="liens"></div>
+  </div>
+</section>
+<footer>Eden · <span id="annee"></span> · Tous droits réservés</footer>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Concept art en grand">
+  <div class="lb-bar"><span id="lb-n"></span><button class="lb-x" id="lb-x" type="button" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="lb-scene" id="lb-scene">
+    <img id="lb-img" alt="">
+    <button class="zone g" id="lb-g" type="button" aria-label="Image précédente"><span class="fl"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span></button>
+    <button class="zone d" id="lb-d" type="button" aria-label="Image suivante"><span class="fl"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>
+  </div>
+  <p class="lb-cap" id="lb-cap"></p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
+const paras=s=>String(s||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<p>${fmt(l)}</p>`).join('');
+const store={get(k){try{return JSON.parse(localStorage.getItem('eden-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('eden-'+k,JSON.stringify(v))}catch(e){}}};
+const EXT=['jpg','png','jpeg','webp','JPG','PNG','JPEG'];
+const lisse=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+const flecheD='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+/* ---------- lecture des fichiers ---------- */
+async function getText(url,debut){
+  const lire=async o=>{const r=await fetch(url,o);if(!r.ok)return null;const t=new TextDecoder('utf-8').decode(await r.arrayBuffer());if(/^\s*<(!doctype|html)/i.test(t))return null;return t.replace(/^﻿/,'').replace(/\r\n?/g,'\n')};
+  try{return await lire(debut?{cache:'no-cache',headers:{Range:'bytes=0-1500'}}:{cache:'no-cache'})}
+  catch(e){if(!debut)return null;try{return await lire({cache:'no-cache'})}catch(e2){return null}}
+}
+const firstLine=t=>((t||'').split('\n').find(l=>l.trim())||'').replace(/^#+\s*/,'').trim();
+const afterFirst=t=>{const L=(t||'').split('\n');const i=L.findIndex(l=>l.trim());return i<0?'':L.slice(i+1).join('\n')};
+function loadImg(u){return new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>0);i.onerror=()=>r(false);i.src=u})}
+async function existe(u){
+  try{const r=await fetch(u,{method:'HEAD',cache:'no-cache'});
+    if(r.status===405||r.status===501)return loadImg(u);
+    return r.ok&&!/text\/html/i.test(r.headers.get('content-type')||'');
+  }catch(e){return loadImg(u)}
+}
+async function premier(urls){const ok=await Promise.all(urls.map(existe));const i=ok.indexOf(true);return i<0?null:urls[i]}
+const pads=[n=>String(n).padStart(2,'0'),n=>String(n),n=>String(n).padStart(3,'0')];
+let pref=[0,0];
+async function findPage(dir,n){
+  const p=dir+pads[pref[0]](n)+'.'+EXT[pref[1]];
+  if(await existe(p))return p;
+  const combos=[],urls=[];
+  pads.forEach((f,a)=>EXT.forEach((e,b)=>{const u=dir+f(n)+'.'+e;if(u!==p&&!urls.includes(u)){urls.push(u);combos.push([a,b])}}));
+  const u=await premier(urls);
+  if(u)pref=combos[urls.indexOf(u)];
+  return u;
+}
+
+/* ---------- chapitres en images : storyboard et manga ---------- */
+async function loadChaps(base,meta){
+  const list=[];
+  for(let n=1;n<=200;n++){
+    const dir=`${base}chapitre${n}/`;
+    const [info,cover]=await Promise.all([getText(dir+'infos.txt'),findPage(dir,1)]);
+    if(info==null&&!cover)break;
+    list.push({...meta,n,dir,title:firstLine(info),syn:afterFirst(info).trim(),cover,pages:cover?[cover]:[],done:!cover});
+  }
+  return list;
+}
+let SB=null,sbP=null,MG=null,mgP=null;
+function loadSB(){
+  if(SB)return Promise.resolve(SB);
+  return sbP=sbP||loadChaps('storyboard/',{kind:'storyboard',t:0}).then(l=>SB=l);
+}
+function loadMG(){
+  if(MG)return Promise.resolve(MG);
+  return mgP=mgP||(async()=>{
+    const tomes=[];
+    for(let t=1;t<=60;t++){
+      const [info,chaps]=await Promise.all([getText(`manga/tome${t}/infos.txt`),loadChaps(`manga/tome${t}/`,{kind:'manga',t})]);
+      if(info==null&&!chaps.length)break;
+      tomes.push({t,title:firstLine(info),res:afterFirst(info).trim(),chaps});
+    }
+    return MG=tomes;
+  })();
+}
+const chHash=(c,p)=>(c.kind==='manga'?`#manga-${c.t}-${c.n}`:`#storyboard-${c.n}`)+(p?'-'+p:'');
+const chLabel=c=>(c.kind==='manga'?`Tome ${c.t} · `:'')+`Chapitre ${c.n}`;
+const chBack=c=>c.kind==='manga'?`#manga-${c.t}`:'#storyboard';
+const chKey=c=>`pg-${c.kind}-${c.t}-${c.n}`;
+function nextChap(c){
+  if(c.kind!=='manga')return SB.find(x=>x.n===c.n+1);
+  const T=MG.find(x=>x.t===c.t);
+  return T.chaps.find(x=>x.n===c.n+1)||MG.find(x=>x.t===c.t+1)?.chaps[0];
+}
+async function loadPages(ch,onBatch){
+  if(ch.done||ch.loading)return;
+  ch.loading=true;
+  let n=ch.pages.length+1;
+  while(n<=400){
+    const got=await Promise.all([0,1,2,3].map(k=>findPage(ch.dir,n+k)));
+    let stop=false;
+    for(const u of got){if(!u){stop=true;break}ch.pages.push(u)}
+    if(stop)break;
+    n+=4;onBatch();
+  }
+  ch.done=true;ch.loading=false;onBatch();
+}
+function chapList(box,list){
+  box.innerHTML=`<div class="sb"><ol class="chaps">${list.map((c,i)=>{const r=store.get(chKey(c));return `<li><a class="chap" href="${chHash(c)}" data-i="${i}"><span class="cn">${c.n}</span><span class="ct"><small>Chapitre ${c.n}</small><b>${esc(c.title||'Sans titre')}</b></span><span class="cgo">Lire</span></a>${r>1?`<a class="resume" href="${chHash(c,r)}">Reprendre à la page ${r}</a>`:''}<div class="syn-m">${paras(c.syn)}</div></li>`}).join('')}</ol><aside class="syn attente" aria-live="polite"><p>Passe la souris sur un chapitre<br>pour voir son synopsis ici.</p></aside></div>`;
+  const syn=box.querySelector('.syn');
+  const fill=i=>{const c=list[i];syn.className='syn';void syn.offsetWidth;syn.classList.add('anim');
+    syn.innerHTML=`<div class="cov trame">${c.cover?`<img src="${esc(c.cover)}" alt="Première page du chapitre ${c.n}">`:''}</div><div class="tx"><p class="kicker">${chLabel(c)}</p><h2>${esc(c.title||'Sans titre')}</h2>${paras(c.syn)||'<p class="muted">Pas encore de synopsis.</p>'}</div>`};
+  box.querySelectorAll('.chap').forEach(a=>{const i=+a.dataset.i;a.addEventListener('mouseenter',()=>fill(i));a.addEventListener('focus',()=>fill(i))});
+}
+async function renderSB(){
+  const box=$('#sb-box'),sb=await loadSB();
+  if(!sb.length){box.innerHTML='<p class="empty">Aucun chapitre pour l’instant.</p>';return}
+  chapList(box,sb);
+}
+async function renderMG(t){
+  const box=$('#mg-box'),k=$('#mg-k'),h=$('#mg-h'),lead=$('#mg-lead');
+  const mg=await loadMG();
+  k.hidden=true;lead.hidden=true;h.textContent='Manga';
+  if(!mg.length){
+    box.innerHTML='<div class="attente-mg trame"><div class="bulle"><p>Pour l’instant, je n’ai pas encore commencé…</p><p class="fort">Mais restez à l’affût !</p></div><div id="mg-cta"></div></div>';
+    majCTA();return;
+  }
+  if(!t){
+    lead.hidden=false;lead.textContent='Le manga final d’Eden, tome par tome.';
+    box.innerHTML=`<div class="tomes">${mg.map(T=>{const cv=T.chaps[0]?.cover;return `<a class="tome${cv?' acouv':''}" href="#manga-${T.t}">${cv?`<img class="couv" src="${esc(cv)}" alt="">`:`<span class="big" aria-hidden="true">${T.t}</span>`}<span class="tn">Tome ${T.t}</span><h2>${esc(T.title||'Sans titre')}</h2><span class="nb">${T.chaps.length} chapitre${T.chaps.length>1?'s':''}</span></a>`}).join('')}</div>`;
+    return;
+  }
+  const T=mg.find(x=>x.t===t);if(!T){location.hash='manga';return}
+  k.hidden=false;k.textContent=`Tome ${T.t}`;h.textContent=T.title||`Tome ${T.t}`;
+  lead.hidden=false;lead.innerHTML=(T.res?esc(T.res.split('\n')[0])+' ':'')+'Passe la souris sur un chapitre pour lire son synopsis.';
+  if(!T.chaps.length){box.innerHTML='<p class="empty">Pas encore de chapitre dans ce tome.</p>';return}
+  chapList(box,T.chaps);
+}
+
+/* ---------- lecteur ---------- */
+const R={ch:null,i:0,timer:0};
+const scene=$('#scene'),img=$('#rd-img');
+function showPage(){
+  const ch=R.ch;if(!ch)return;const P=ch.pages;
+  const tot=ch.done?P.length:'…';
+  if(!P.length){img.hidden=true;$('#rd-msg').textContent=ch.done?'Aucune page dans ce chapitre pour l’instant.':'Chargement…';$('#rd-count').textContent='';$('#z-g').disabled=true;$('#z-d').disabled=true;return}
+  if(R.i>=P.length){if(ch.done)R.i=P.length-1;else{$('#rd-msg').textContent='Chargement…';return}}
+  $('#rd-msg').textContent='';img.hidden=false;
+  if(img.getAttribute('src')!==P[R.i]){img.src=P[R.i];img.alt=`${chLabel(ch)}, page ${R.i+1}`}
+  $('#rd-count').textContent=`${R.i+1} / ${tot}`;
+  $('#z-g').disabled=R.i===0;$('#z-d').disabled=false;
+  [1,2].forEach(k=>{if(P[R.i+k])new Image().src=P[R.i+k]});
+  try{history.replaceState(null,'',chHash(ch,R.i+1))}catch(e){}
+  store.set(chKey(ch),R.i+1);
+}
+function openReader(ch,p){
+  R.ch=ch;R.i=Math.max(0,p-1);
+  $('#rd-title').textContent=chLabel(ch)+(ch.title?' · '+ch.title:'');
+  $('#rd-back').href=chBack(ch);
+  $('#rd-fin').hidden=true;img.removeAttribute('src');
+  scene.classList.add('intro');clearTimeout(R.timer);R.timer=setTimeout(()=>scene.classList.remove('intro'),4500);
+  showPage();
+  loadPages(ch,()=>{if(R.ch===ch)showPage()});
+}
+function finChap(){
+  const ch=R.ch,nx=nextChap(ch);
+  $('#fin-k').textContent=chLabel(ch)+(ch.title?' · '+ch.title:'');
+  $('#fin-b').innerHTML=(nx?`<a class="btn plein" href="${chHash(nx)}">Chapitre suivant : ${esc(nx.title||chLabel(nx))}</a>`:'<p class="muted">La suite arrive bientôt.</p>')+`<button class="btn" type="button" id="relire">Relire depuis le début</button><a class="btn" href="${chBack(ch)}">Retour aux chapitres</a>`;
+  $('#relire').addEventListener('click',()=>{$('#rd-fin').hidden=true;R.i=0;showPage()});
+  $('#rd-fin').hidden=false;
+}
+function next(){const ch=R.ch;if(!ch||!$('#rd-fin').hidden)return;scene.classList.remove('intro');
+  if(R.i<ch.pages.length-1){R.i++;showPage()}else if(ch.done&&ch.pages.length)finChap()}
+function prev(){if(!R.ch)return;scene.classList.remove('intro');
+  if(!$('#rd-fin').hidden){$('#rd-fin').hidden=true;return}
+  if(R.i>0){R.i--;showPage()}}
+$('#z-d').addEventListener('click',next);
+$('#z-g').addEventListener('click',prev);
+let tx=null;
+scene.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+scene.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60){dx<0?next():prev()}},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(document.body.dataset.view!=='lecteur')return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();prev()}
+  else if(e.key==='Escape'&&R.ch)location.hash=chBack(R.ch);
+});
+
+/* ---------- index du roman ---------- */
+let RO=null,roP=null;
+async function loadTome(t){
+  const dir=`roman/tome${t}/`;
+  const info=await getText(dir+'infos.txt');
+  const chaps=[];
+  for(let c=1;c<=300;c+=5){
+    const got=await Promise.all([0,1,2,3,4].map(k=>getText(`${dir}chapitre${c+k}.txt`,true)));
+    let stop=false;
+    for(let k=0;k<5;k++){if(got[k]==null){stop=true;break}chaps.push({t,c:c+k,url:`${dir}chapitre${c+k}.txt`,title:firstLine(got[k])||`Chapitre ${c+k}`})}
+    if(stop)break;
+  }
+  if(info==null&&!chaps.length)return null;
+  return {t,title:firstLine(info),res:afterFirst(info).trim(),chaps};
+}
+function loadRO(){
+  if(RO)return Promise.resolve(RO);
+  return roP=roP||(async()=>{
+    const tomes=[];
+    for(let t=1;t<=60;t+=3){
+      const got=await Promise.all([t,t+1,t+2].map(loadTome));
+      let stop=false;
+      for(const T of got){if(!T){stop=true;break}tomes.push(T)}
+      if(stop)break;
+    }
+    return RO=tomes;
+  })();
+}
+
+/* ---------- roman ---------- */
+let jeton=0;
+const closeNav=()=>document.body.classList.remove('nav-open');
+$('#sombtn').addEventListener('click',()=>document.body.classList.add('nav-open'));
+$('#voile').addEventListener('click',closeNav);
+$('#rnav').addEventListener('click',e=>{if(e.target.closest('a'))closeNav()});
+async function renderRO(t,c){
+  const tok=++jeton,main=$('#ro-main'),nav=$('#rnav');
+  const ro=await loadRO();if(tok!==jeton)return;
+  nav.innerHTML=`<p class="rn-h">Accès rapide</p><a href="#roman" class="${!t?'cur':''}">Tous les tomes</a>`+ro.map(T=>`<details${T.t===t||(!t&&T.t===1)?' open':''}><summary><b>Tome ${T.t}</b> ${esc(T.title)}</summary><ol>${T.chaps.map(C=>`<li><a href="#roman-${T.t}-${C.c}" class="${T.t===t&&C.c===c?'cur':''}"><span>${C.c}</span>${esc(C.title)}</a></li>`).join('')}</ol></details>`).join('');
+  if(!ro.length){main.innerHTML='<h1>Le roman</h1><p class="empty">Aucun tome pour l’instant.</p>';return}
+  const T=ro.find(x=>x.t===t);
+  if(!t){
+    const last=store.get('ro-last'),L=last&&ro.find(x=>x.t===last[0])?.chaps.find(x=>x.c===last[1]);
+    main.innerHTML=`<h1>Le roman</h1><p class="lead">Toute l'histoire d'Eden, tome par tome. Le sommaire à gauche te mène directement au chapitre que tu veux.</p>${L?`<a class="reprendre" href="#roman-${L.t}-${L.c}">Reprendre : tome ${L.t}, chapitre ${L.c} · ${esc(L.title)}</a>`:''}<div class="tomes">${ro.map(T=>`<a class="tome" href="#roman-${T.t}"><span class="big" aria-hidden="true">${T.t}</span><span class="tn">Tome ${T.t}</span><h2>${esc(T.title||'Sans titre')}</h2>${T.res?`<p>${fmt(T.res.split('\n')[0])}</p>`:''}<span class="nb">${T.chaps.length} chapitre${T.chaps.length>1?'s':''}</span></a>`).join('')}</div>`;
+  }else if(!T){location.hash='roman';return}
+  else if(!c){
+    main.innerHTML=`<p class="kicker">Tome ${T.t}</p><h1>${esc(T.title||'Tome '+T.t)}</h1><div class="res">${paras(T.res)}</div>${T.chaps.length?`<ol class="toc">${T.chaps.map(C=>`<li><a href="#roman-${T.t}-${C.c}"><span class="n">${C.c}</span><span>${esc(C.title)}</span><span class="lire">Lire</span></a></li>`).join('')}</ol>`:'<p class="empty">Pas encore de chapitre dans ce tome.</p>'}`;
+  }else{
+    const C=T.chaps.find(x=>x.c===c);if(!C){location.hash='roman-'+t;return}
+    const all=ro.flatMap(x=>x.chaps),k=all.indexOf(C),pv=all[k-1],nx=all[k+1];
+    const lien=(X,cls,lab)=>X?`<a class="${cls}" href="#roman-${X.t}-${X.c}"><small>${lab}</small><span>${esc(X.title)}</span></a>`:'';
+    main.innerHTML=`<p class="kicker">Tome ${T.t} · Chapitre ${C.c}</p><h1>${esc(C.title)}</h1><article class="txt" id="txt"><p class="wait">Chargement…</p></article><nav class="suite" aria-label="Chapitres voisins">${lien(pv,'pv','Chapitre précédent')}${lien(nx,'nx','Chapitre suivant')}</nav>`;
+    window.scrollTo(0,0);
+    if(C.full==null)C.full=await getText(C.url);
+    if(tok!==jeton)return;
+    const body=afterFirst(C.full).split('\n').map(l=>l.trim()).filter(Boolean);
+    $('#txt').innerHTML=body.length?body.map(l=>/^(\*\s*){3,}$|^(-\s*){3,}$|^(·\s*){3,}$/.test(l)?'<hr>':`<p>${fmt(l)}</p>`).join(''):'<p class="muted">Ce chapitre est encore vide.</p>';
+    store.set('ro-last',[T.t,C.c]);
+    return;
+  }
+  window.scrollTo(0,0);
+}
+
+/* ---------- concept art ---------- */
+let ART=null,artP=null,artFait=false;
+function loadArt(){
+  if(ART)return Promise.resolve(ART);
+  return artP=artP||(async()=>{
+    const leg=await getText('conceptart/legendes.txt'),caps={};
+    (leg||'').split('\n').forEach(l=>{const m=l.match(/^\s*0*(\d+)\s*[:.\-–]\s*(.+)$/);if(m)caps[+m[1]]=m[2].trim()});
+    const list=[];
+    for(let n=1;n<=500;n+=6){
+      const got=await Promise.all([0,1,2,3,4,5].map(k=>findPage('conceptart/',n+k)));
+      let stop=false;
+      for(let k=0;k<6;k++){if(!got[k]){stop=true;break}list.push({url:got[k],cap:caps[n+k]||''})}
+      if(stop)break;
+    }
+    return ART=list;
+  })();
+}
+async function renderArt(){
+  if(artFait)return;
+  const box=$('#mur');
+  const art=await loadArt();artFait=true;
+  if(!art.length){box.innerHTML='<div class="attente-mg trame"><div class="bulle"><p>Les premiers concept arts arrivent…</p><p class="fort">Restez à l’affût !</p></div><div id="mg-cta"></div></div>';majCTA();return}
+  box.innerHTML=`<div class="mur">${art.map((a,i)=>`<button class="oeuvre" type="button" data-i="${i}" aria-label="Voir en grand : ${esc(a.cap||'concept art '+(i+1))}"><img src="${esc(a.url)}" alt="" loading="lazy">${a.cap?`<span class="cap">${esc(a.cap)}</span>`:''}</button>`).join('')}</div>`;
+  box.querySelectorAll('.oeuvre').forEach(b=>b.addEventListener('click',()=>lbOpen(+b.dataset.i,b)));
+}
+const LB={i:0,from:null};
+function lbShow(){const it=ART[LB.i],im=$('#lb-img');im.src=it.url;im.alt=it.cap||`Concept art ${LB.i+1}`;$('#lb-cap').textContent=it.cap||'';$('#lb-n').textContent=`${LB.i+1} / ${ART.length}`;
+  const seul=ART.length<2;$('#lb-g').disabled=seul;$('#lb-d').disabled=seul;
+  [1,-1].forEach(d=>{new Image().src=ART[(LB.i+d+ART.length)%ART.length].url})}
+function lbOpen(i,from){LB.i=i;LB.from=from||null;lbShow();$('#lb').hidden=false;document.body.classList.add('lb-on');$('#lb-x').focus()}
+function lbClose(){$('#lb').hidden=true;document.body.classList.remove('lb-on');if(LB.from)LB.from.focus({preventScroll:true})}
+const lbGo=d=>{if(!ART||ART.length<2)return;LB.i=(LB.i+d+ART.length)%ART.length;lbShow()};
+$('#lb-x').addEventListener('click',lbClose);
+$('#lb-d').addEventListener('click',()=>lbGo(1));
+$('#lb-g').addEventListener('click',()=>lbGo(-1));
+$('#lb-scene').addEventListener('click',e=>{if(e.target.id==='lb-scene')lbClose()});
+let lbx=null;
+$('#lb-scene').addEventListener('touchstart',e=>{lbx=e.touches[0].clientX},{passive:true});
+$('#lb-scene').addEventListener('touchend',e=>{if(lbx==null)return;const dx=e.changedTouches[0].clientX-lbx;lbx=null;if(Math.abs(dx)>60)lbGo(dx<0?1:-1)},{passive:true});
+document.addEventListener('keydown',e=>{
+  if($('#lb').hidden)return;
+  if(e.key==='Escape'){e.preventDefault();lbClose()}
+  else if(e.key==='ArrowRight'){e.preventDefault();lbGo(1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();lbGo(-1)}
+});
+
+/* ---------- menu sur téléphone ---------- */
+const menuBtn=$('#menu-btn'),entete=document.querySelector('.top');
+const fermeMenu=()=>{entete.classList.remove('open');menuBtn.setAttribute('aria-expanded','false')};
+menuBtn.addEventListener('click',()=>{const o=entete.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(o))});
+$('#menu').addEventListener('click',e=>{if(e.target.closest('a,button'))fermeMenu()});
+
+/* ---------- contact ---------- */
+const ICON={
+  insta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5h3.5L8.5 5.5h7l2 3H21V19H3z"/><circle cx="12" cy="13.2" r="3.6"/><path d="M17.6 11h.01" stroke-width="3" stroke-linecap="round"/></svg>',
+  discord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h12v8.5H8.5L5 16v-3H3z"/><path d="M18 8.5h3V18h-2v3l-3.5-3H10v-2"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5l8.5 7 8.5-7"/></svg>',
+  lien:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>'
+};
+let LIENS=[];
+const discord=()=>LIENS.find(l=>l.k==='discord')?.url;
+function majCTA(){const el=$('#mg-cta');if(el)el.innerHTML=discord()?`<a class="btn plein cta" href="${esc(discord())}" target="_blank" rel="noopener">Rejoins le Discord pour être prévenu${flecheD}</a>`:''}
+async function loadContact(){
+  const t=await getText('accueil/contact.txt');
+  LIENS=(t||'').split('\n').map(l=>l.match(/^\s*([^:]+?)\s*:\s*(\S.*?)\s*$/)).filter(Boolean).map(([,nom,v])=>{
+    const bas=(nom+' '+v).toLowerCase();let k='lien',url=v,sous='';
+    if(/^[^\s@/]+@[^\s@/]+\.[a-z]{2,}$/i.test(v)){k='mail';url='mailto:'+v;sous=v}
+    else{
+      if(!/^https?:\/\//i.test(url))url='https://'+url;
+      if(bas.includes('insta')){k='insta';const p=url.replace(/^https?:\/\/[^/]+\/?/,'').split(/[/?#]/)[0];sous=p?'@'+p:'Instagram'}
+      else if(bas.includes('discord')){k='discord';sous='Rejoindre le serveur'}
+      else sous=url.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'');
+    }
+    return {nom,k,url,sous};
+  });
+  if(!LIENS.length){$('#contact').hidden=true;$('#nav-contact').hidden=true;return}
+  $('#liens').innerHTML=LIENS.map(l=>`<a class="lien" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="ic">${ICON[l.k]}</span><span><b>${esc(l.nom)}</b><small>${esc(l.sous)}</small></span><span class="la">${flecheD}</span></a>`).join('');
+  majCTA();
+}
+$('#nav-contact').addEventListener('click',()=>$('#contact').scrollIntoView({behavior:lisse()}));
+
+/* ---------- accueil ---------- */
+async function loadHome(){
+  const [d,photo]=await Promise.all([getText('accueil/description.txt'),premier(EXT.map(e=>'accueil/photo.'+e))]);
+  const name=firstLine(d);
+  if(name){$('#h-name').textContent=name;$('#h-desc').innerHTML=paras(afterFirst(d))}
+  if(photo)$('#h-photo').innerHTML=`<img src="${esc(photo)}" alt="Photo de ${esc(name||'l’auteur')}">`;
+  const mg=await loadMG();
+  if(!mg.length){$('#mg-badge').hidden=false;$('#mg-sub').textContent='Le manga final arrive bientôt.'}
+}
+$('#annee').textContent=new Date().getFullYear();
+$('#descendre').addEventListener('click',()=>$('#choix').scrollIntoView({behavior:lisse()}));
+const revObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}}),{threshold:.2});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+
+/* ---------- navigation ---------- */
+const titres={accueil:'Eden',story:'Storyboard · Eden',manga:'Manga · Eden',art:'Concept art · Eden',lecteur:'Lecture · Eden',roman:'Roman · Eden'};
+function vue(v){
+  const avant=document.body.dataset.view;
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.body.dataset.view=v;document.title=titres[v];
+  document.querySelectorAll('.top nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(avant!==v)window.scrollTo(0,0);
+  if(v!=='lecteur')R.ch=null;
+}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));let m;
+  closeNav();fermeMenu();
+  if(!$('#lb').hidden)lbClose();
+  if(h==='conceptart'){vue('art');renderArt()}
+  else if(m=h.match(/^storyboard-(\d+)(?:-(\d+))?$/)){vue('lecteur');const n=+m[1],p=+(m[2]||1);loadSB().then(sb=>{const ch=sb.find(x=>x.n===n);ch?openReader(ch,p):location.hash='storyboard'})}
+  else if(h==='storyboard'){vue('story');renderSB()}
+  else if(m=h.match(/^manga-(\d+)-(\d+)(?:-(\d+))?$/)){vue('lecteur');const t=+m[1],n=+m[2],p=+(m[3]||1);loadMG().then(mg=>{const ch=mg.find(x=>x.t===t)?.chaps.find(x=>x.n===n);ch?openReader(ch,p):location.hash='manga'})}
+  else if(m=h.match(/^manga(?:-(\d+))?$/)){vue('manga');renderMG(m[1]?+m[1]:0)}
+  else if(m=h.match(/^roman(?:-(\d+))?(?:-(\d+))?$/)){vue('roman');renderRO(m[1]?+m[1]:0,m[2]?+m[2]:0)}
+  else vue('accueil');
+}
+addEventListener('hashchange',route);
+route();
+loadHome();
+loadContact();
+}
+</script>
+</body>
+</html>

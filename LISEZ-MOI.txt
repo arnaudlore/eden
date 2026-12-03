@@ -1,0 +1,50 @@
+EDEN — COMMENT MODIFIER LE SITE
+================================
+
+Tu n'as jamais besoin de toucher à index.html. Tout le contenu vient des dossiers.
+Le site trouve tout seul les nouveaux fichiers, à condition de respecter les noms.
+
+ACCUEIL (dossier accueil/)
+- photo.jpg : ta photo (ou photo.png). Format portrait conseillé.
+- description.txt : la 1re ligne est ton nom (le grand titre), les lignes suivantes sont ta présentation.
+- contact.txt : tes liens, un par ligne, sous la forme « Nom : lien ». Exemple :
+    Instagram : https://www.instagram.com/ton-pseudo
+    Discord : https://discord.gg/ton-invitation
+  Tu peux ajouter d'autres lignes (une adresse e-mail, un autre site...) : chacune devient une carte.
+
+MANGA (dossier manga/, à créer quand tu commences)
+- Tant que ce dossier n'existe pas, la page Manga affiche le message d'attente.
+- Rangement : manga/tome1/chapitre1/01.jpg, 02.jpg... puis chapitre2, etc.
+- manga/tome1/infos.txt : la 1re ligne est le titre du tome (facultatif).
+- manga/tome1/chapitre1/infos.txt : titre du chapitre puis synopsis, comme pour le storyboard.
+- Sur GitHub, glisse directement le dossier manga entier : les sous-dossiers sont créés tout seuls.
+
+STORYBOARD (dossier storyboard/)
+- Un dossier par chapitre : chapitre1, chapitre2, chapitre3...
+- Dans chaque dossier :
+  - infos.txt : la 1re ligne est le titre du chapitre, les lignes suivantes sont le synopsis.
+  - les pages : 01.jpg, 02.jpg, 03.jpg... (ou .png). Pas de trou dans la numérotation :
+    s'il manque 04.jpg, le chapitre s'arrête à la page 3.
+- Pour ajouter une page : dépose 07.jpg dans le dossier, elle apparaît à la fin.
+- Pour remplacer une page : dépose un fichier avec le même nom.
+
+CONCEPT ART (dossier conceptart/)
+- Les images : 01.jpg, 02.jpg, 03.jpg... (ou .png), sans trou dans la numérotation.
+  Tous les formats d'image passent (portrait, paysage, carré).
+- legendes.txt (facultatif) : une ligne par image, « numéro : légende ». Exemple :
+    1 : Lore sur le toit, premières recherches
+    4 : Le Secteur 4 de Nodgard
+  La légende s'affiche sous l'image quand on la voit en grand.
+- Les 5 images actuelles sont des exemples : supprime-les ou remplace-les par tes dessins.
+
+ROMAN (dossier roman/)
+- Un dossier par tome : tome1, tome2, tome3...
+- Dans chaque dossier :
+  - infos.txt : la 1re ligne est le titre du tome, les lignes suivantes un résumé (facultatif).
+  - chapitre1.txt, chapitre2.txt... : la 1re ligne est le titre du chapitre, le reste est le texte.
+- Chaque ligne du texte devient un paragraphe.
+- *mot* entre étoiles = italique, **mot** = gras, une ligne avec *** ou · · · = coupure de scène.
+- Enregistre les fichiers en UTF-8 (c'est le cas par défaut sur Windows et sur GitHub).
+
+APRÈS UNE MODIFICATION SUR GITHUB
+Attends une ou deux minutes, puis recharge la page.
