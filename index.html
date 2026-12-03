@@ -128,8 +128,18 @@ body.lb-on{overflow:hidden}
 .rbar a:hover{background:#1a1a1f}
 .rbar .rt{flex:1;text-align:center;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rbar .rc{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap;min-width:64px;text-align:right}
-.scene{position:relative;overflow:hidden;touch-action:pan-y}
-.scene img{position:absolute;inset:14px;margin:auto;max-width:calc(100% - 28px);max-height:calc(100% - 28px);width:auto;height:auto;box-shadow:0 10px 50px rgba(0,0,0,.6);user-select:none;-webkit-user-drag:none}
+.scene{position:relative;overflow:hidden;touch-action:none}
+.scene img{position:absolute;inset:14px;margin:auto;max-width:calc(100% - 28px);max-height:calc(100% - 28px);width:auto;height:auto;box-shadow:0 10px 50px rgba(0,0,0,.6);user-select:none;-webkit-user-drag:none;transform-origin:50% 50%;transition:transform .15s ease-out}
+.scene.glisse img{transition:none}
+.scene.zoome{cursor:grab}.scene.zoome.glisse{cursor:grabbing}
+.scene.zoome .zone,.scene.zoome .astuce{display:none}
+.zoom{display:flex;align-items:center;gap:2px}
+.zoom button{height:44px;min-width:44px;border-radius:22px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0 6px}
+.zoom button:hover{background:#1a1a1f}
+.zoom button[disabled]{opacity:.35;cursor:default;background:none}
+#z-pct{min-width:58px;font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px}
+.z-aide{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(13,13,15,.85);border:1px solid #2c2c33;color:var(--soft);font-size:14px;white-space:nowrap;pointer-events:none;display:none}
+.scene.zoome .z-aide{display:block}
 .zone{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:center;background:none;border:0;cursor:pointer;padding:0 clamp(8px,2vw,28px)}
 .zone.g{left:0;justify-content:flex-start;cursor:w-resize}
 .zone.d{right:0;justify-content:flex-end;cursor:e-resize}
@@ -241,6 +251,9 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);color:var(--m
   .chap .cn{font-size:24px}
   .suite{grid-template-columns:minmax(0,1fr)}.suite .nx{grid-column:1}
   .fl{width:48px;height:48px}
+  .rbar{gap:4px}
+  .rbar .rl,#z-pct{display:none}
+  .z-aide{white-space:normal;width:max-content;max-width:88%;text-align:center}
   .astuce{white-space:normal;width:max-content;max-width:88%;text-align:center}
 }
 @media(max-width:560px){
@@ -325,16 +338,22 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);color:var(--m
 
 <section class="view lecteur" id="v-lecteur" hidden>
   <div class="rbar">
-    <a href="#storyboard" id="rd-back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Chapitres</a>
+    <a href="#storyboard" id="rd-back" aria-label="Retour aux chapitres"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="rl">Chapitres</span></a>
     <span class="rt" id="rd-title"></span>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="z-moins" aria-label="Dézoomer" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg></button>
+      <button type="button" id="z-pct" title="Taille normale">100 %</button>
+      <button type="button" id="z-plus" aria-label="Zoomer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg></button>
+    </div>
     <span class="rc" id="rd-count"></span>
   </div>
   <div class="scene" id="scene">
-    <img id="rd-img" alt="">
+    <img id="rd-img" alt="" draggable="false">
     <p class="rmsg" id="rd-msg"></p>
     <button class="zone g" id="z-g" type="button" aria-label="Page précédente"><span class="fl"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span></button>
     <button class="zone d" id="z-d" type="button" aria-label="Page suivante"><span class="fl"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>
-    <p class="astuce">Clique à droite pour la page suivante, à gauche pour revenir</p>
+    <p class="astuce" id="rd-astuce">Clique à droite pour la page suivante, à gauche pour revenir · molette pour zoomer</p>
+    <p class="z-aide" id="z-aide">Glisse pour te déplacer · Échap ou − pour revenir</p>
     <div class="fin" id="rd-fin" hidden><div><p class="kicker" id="fin-k"></p><h2>Fin du chapitre</h2><div class="btns" id="fin-b"></div></div></div>
   </div>
 </section>
@@ -499,7 +518,7 @@ function showPage(){
   if(!P.length){img.hidden=true;$('#rd-msg').textContent=ch.done?'Aucune page dans ce chapitre pour l’instant.':'Chargement…';$('#rd-count').textContent='';$('#z-g').disabled=true;$('#z-d').disabled=true;return}
   if(R.i>=P.length){if(ch.done)R.i=P.length-1;else{$('#rd-msg').textContent='Chargement…';return}}
   $('#rd-msg').textContent='';img.hidden=false;
-  if(img.getAttribute('src')!==P[R.i]){img.src=P[R.i];img.alt=`${chLabel(ch)}, page ${R.i+1}`}
+  if(img.getAttribute('src')!==P[R.i]){img.src=P[R.i];img.alt=`${chLabel(ch)}, page ${R.i+1}`;zReset()}
   $('#rd-count').textContent=`${R.i+1} / ${tot}`;
   $('#z-g').disabled=R.i===0;$('#z-d').disabled=false;
   [1,2].forEach(k=>{if(P[R.i+k])new Image().src=P[R.i+k]});
@@ -510,7 +529,10 @@ function openReader(ch,p){
   R.ch=ch;R.i=Math.max(0,p-1);
   $('#rd-title').textContent=chLabel(ch)+(ch.title?' · '+ch.title:'');
   $('#rd-back').href=chBack(ch);
-  $('#rd-fin').hidden=true;img.removeAttribute('src');
+  $('#rd-fin').hidden=true;img.removeAttribute('src');zReset();
+  const tactile=matchMedia('(hover: none)').matches;
+  $('#rd-astuce').textContent=tactile?'Touche à droite pour la page suivante, à gauche pour revenir · écarte deux doigts pour zoomer':'Clique à droite pour la page suivante, à gauche pour revenir · molette pour zoomer';
+  $('#z-aide').textContent=tactile?'Glisse pour te déplacer · pince pour revenir':'Glisse pour te déplacer · Échap ou − pour revenir';
   scene.classList.add('intro');clearTimeout(R.timer);R.timer=setTimeout(()=>scene.classList.remove('intro'),4500);
   showPage();
   loadPages(ch,()=>{if(R.ch===ch)showPage()});
@@ -527,16 +549,86 @@ function next(){const ch=R.ch;if(!ch||!$('#rd-fin').hidden)return;scene.classLis
 function prev(){if(!R.ch)return;scene.classList.remove('intro');
   if(!$('#rd-fin').hidden){$('#rd-fin').hidden=true;return}
   if(R.i>0){R.i--;showPage()}}
-$('#z-d').addEventListener('click',next);
-$('#z-g').addEventListener('click',prev);
-let tx=null;
-scene.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
-scene.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60){dx<0?next():prev()}},{passive:true});
+let sansClic=false;
+$('#z-d').addEventListener('click',()=>{if(!sansClic)next()});
+$('#z-g').addEventListener('click',()=>{if(!sansClic)prev()});
+
+/* zoom du lecteur : molette, boutons, pincement ; glisser pour se déplacer */
+const Z={s:1,x:0,y:0},ZMAX=4;
+function zBorne(){
+  if(Z.s<=1){Z.s=1;Z.x=0;Z.y=0;return}
+  const mx=Math.max(0,(img.offsetWidth*Z.s-scene.clientWidth)/2+24),my=Math.max(0,(img.offsetHeight*Z.s-scene.clientHeight)/2+24);
+  Z.x=Math.min(mx,Math.max(-mx,Z.x));Z.y=Math.min(my,Math.max(-my,Z.y));
+}
+function zApply(){
+  zBorne();
+  img.style.transform=Z.s>1?`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`:'';
+  scene.classList.toggle('zoome',Z.s>1);
+  $('#z-pct').textContent=Math.round(Z.s*100)+' %';
+  $('#z-moins').disabled=Z.s<=1;$('#z-plus').disabled=Z.s>=ZMAX;
+}
+function zA(s,px,py){
+  const r=scene.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  if(px==null){px=cx;py=cy}
+  s=Math.min(ZMAX,Math.max(1,s));if(s<1.04)s=1;
+  const qx=(px-cx-Z.x)/Z.s,qy=(py-cy-Z.y)/Z.s;
+  Z.x=px-cx-s*qx;Z.y=py-cy-s*qy;Z.s=s;zApply();
+}
+const zReset=()=>{Z.s=1;Z.x=0;Z.y=0;zApply()};
+$('#z-plus').addEventListener('click',()=>zA(Z.s*1.5));
+$('#z-moins').addEventListener('click',()=>zA(Z.s/1.5));
+$('#z-pct').addEventListener('click',zReset);
+let wheelT=0;
+scene.addEventListener('wheel',e=>{
+  if(!img.getAttribute('src')||!$('#rd-fin').hidden)return;
+  e.preventDefault();
+  const dy=e.deltaMode===1?e.deltaY*33:e.deltaY;
+  scene.classList.add('glisse');zA(Z.s*Math.exp(-dy*.0018),e.clientX,e.clientY);
+  clearTimeout(wheelT);wheelT=setTimeout(()=>scene.classList.remove('glisse'),140);
+},{passive:false});
+const doigts=new Map();let geste=null;
+scene.addEventListener('pointerdown',e=>{
+  if(!$('#rd-fin').hidden)return;
+  if(e.pointerType==='mouse'&&(e.button!==0||Z.s<=1))return;
+  doigts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(doigts.size===2){const [a,b]=[...doigts.values()];geste={type:'pince',d:Math.hypot(a.x-b.x,a.y-b.y),bouge:true}}
+  else if(doigts.size===1)geste={type:'un',x0:e.clientX,y0:e.clientY,tx:Z.x,ty:Z.y,bouge:false};
+  scene.classList.add('glisse');
+});
+addEventListener('pointermove',e=>{
+  if(!geste||!doigts.has(e.pointerId))return;
+  doigts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(geste.type==='pince'&&doigts.size>=2){
+    const [a,b]=[...doigts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(geste.d>0)zA(Z.s*d/geste.d,(a.x+b.x)/2,(a.y+b.y)/2);geste.d=d;
+  }else if(geste.type==='un'){
+    const dx=e.clientX-geste.x0,dy=e.clientY-geste.y0;
+    if(Math.abs(dx)+Math.abs(dy)>8)geste.bouge=true;
+    if(Z.s>1){Z.x=geste.tx+dx;Z.y=geste.ty+dy;zApply()}
+  }
+});
+function finDoigt(e){
+  if(!doigts.has(e.pointerId))return;
+  doigts.delete(e.pointerId);
+  const g=geste;
+  if(doigts.size===0){
+    scene.classList.remove('glisse');geste=null;
+    if(g&&g.bouge){
+      sansClic=true;setTimeout(()=>sansClic=false,80);
+      if(g.type==='un'&&Z.s<=1&&e.pointerType!=='mouse'){const dx=e.clientX-g.x0,dy=e.clientY-g.y0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))dx<0?next():prev()}
+    }
+  }else if(doigts.size===1&&g&&g.type==='pince'){const [p]=[...doigts.values()];geste={type:'un',x0:p.x,y0:p.y,tx:Z.x,ty:Z.y,bouge:true}}
+}
+addEventListener('pointerup',finDoigt);addEventListener('pointercancel',finDoigt);
+addEventListener('resize',()=>{if(Z.s>1)zApply()});
 document.addEventListener('keydown',e=>{
   if(document.body.dataset.view!=='lecteur')return;
   if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}
   else if(e.key==='ArrowLeft'){e.preventDefault();prev()}
-  else if(e.key==='Escape'&&R.ch)location.hash=chBack(R.ch);
+  else if(e.key==='+'||e.key==='='){e.preventDefault();zA(Z.s*1.5)}
+  else if(e.key==='-'||e.key==='_'){e.preventDefault();zA(Z.s/1.5)}
+  else if(e.key==='0')zReset();
+  else if(e.key==='Escape'){if(Z.s>1)zReset();else if(R.ch)location.hash=chBack(R.ch)}
 });
 
 /* ---------- index du roman ---------- */
