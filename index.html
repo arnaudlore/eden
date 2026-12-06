@@ -400,10 +400,12 @@ const lisse=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'s
 const flecheD='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 /* ---------- lecture des fichiers ---------- */
-async function getText(url,debut){
-  const lire=async o=>{const r=await fetch(url,o);if(!r.ok)return null;const t=new TextDecoder('utf-8').decode(await r.arrayBuffer());if(/^\s*<(!doctype|html)/i.test(t))return null;return t.replace(/^﻿/,'').replace(/\r\n?/g,'\n')};
-  try{return await lire(debut?{cache:'no-cache',headers:{Range:'bytes=0-1500'}}:{cache:'no-cache'})}
-  catch(e){if(!debut)return null;try{return await lire({cache:'no-cache'})}catch(e2){return null}}
+async function getText(url){
+  try{
+    const r=await fetch(url,{cache:'no-cache'});if(!r.ok)return null;
+    const t=new TextDecoder('utf-8').decode(await r.arrayBuffer());if(/^\s*<(!doctype|html)/i.test(t))return null;
+    return t.replace(/^﻿/,'').replace(/\r\n?/g,'\n');
+  }catch(e){return null}
 }
 const firstLine=t=>((t||'').split('\n').find(l=>l.trim())||'').replace(/^#+\s*/,'').trim();
 const afterFirst=t=>{const L=(t||'').split('\n');const i=L.findIndex(l=>l.trim());return i<0?'':L.slice(i+1).join('\n')};
@@ -638,9 +640,9 @@ async function loadTome(t){
   const info=await getText(dir+'infos.txt');
   const chaps=[];
   for(let c=1;c<=300;c+=5){
-    const got=await Promise.all([0,1,2,3,4].map(k=>getText(`${dir}chapitre${c+k}.txt`,true)));
+    const got=await Promise.all([0,1,2,3,4].map(k=>getText(`${dir}chapitre${c+k}.txt?v=2`)));
     let stop=false;
-    for(let k=0;k<5;k++){if(got[k]==null){stop=true;break}chaps.push({t,c:c+k,url:`${dir}chapitre${c+k}.txt`,title:firstLine(got[k])||`Chapitre ${c+k}`})}
+    for(let k=0;k<5;k++){if(got[k]==null){stop=true;break}chaps.push({t,c:c+k,url:`${dir}chapitre${c+k}.txt?v=2`,title:firstLine(got[k])||`Chapitre ${c+k}`,full:got[k]})}
     if(stop)break;
   }
   if(info==null&&!chaps.length)return null;
