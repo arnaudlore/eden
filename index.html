@@ -434,9 +434,9 @@ async function loadChaps(base,meta){
   const list=[];
   for(let n=1;n<=200;n++){
     const dir=`${base}chapitre${n}/`;
-    const [info,cover]=await Promise.all([getText(dir+'infos.txt'),findPage(dir,1)]);
-    if(info==null&&!cover)break;
-    list.push({...meta,n,dir,title:firstLine(info),syn:afterFirst(info).trim(),cover,pages:cover?[cover]:[],done:!cover});
+    const [info,p0,p1]=await Promise.all([getText(dir+'infos.txt'),findPage(dir,0),findPage(dir,1)]);
+    if(info==null&&!p0&&!p1)break;
+    list.push({...meta,n,dir,title:firstLine(info),syn:afterFirst(info).trim(),cover:p0||p1,pages:[p0,p1].filter(Boolean),off:p0?1:0,done:!p1});
   }
   return list;
 }
@@ -469,7 +469,7 @@ function nextChap(c){
 async function loadPages(ch,onBatch){
   if(ch.done||ch.loading)return;
   ch.loading=true;
-  let n=ch.pages.length+1;
+  let n=ch.pages.length+1-(ch.off||0);
   while(n<=400){
     const got=await Promise.all([0,1,2,3].map(k=>findPage(ch.dir,n+k)));
     let stop=false;
